@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Repositories - Local Docs Manager{% endblock %}
+
+{% block content %}
+<div class="search-box">
+    <h2>🔍 Filter Repositories</h2>
+    <form class="search-form" method="get">
+        <input type="text" name="keyword" placeholder="Search repositories..." value="{{ request.args.get('keyword', '') }}">
+        <input type="text" name="topic" placeholder="Topic/tag..." value="{{ request.args.get('topic', '') }}">
+        <input type="text" name="language" placeholder="Language..." value="{{ request.args.get('language', '') }}">
+        <button type="submit">Filter</button>
+        {% if request.args %}
+        <a href="/repositories" style="padding: 10px 15px; background: #586069; color: white; border-radius: 6px; text-decoration: none;">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if repositories %}
+    <h2 style="margin-bottom: 20px;">Found {{ repositories|length }} repositories</h2>
+    
+    {% for repo in repositories %}
+    <div class="card">
+        <h3>
+            <a href="{{ repo.url }}" target="_blank">{{ repo.name }}</a>
+        </h3>
+        <div class="meta">
+            ⭐ {{ repo.stars }} stars
+            {% if repo.language %}
+            | 💻 {{ repo.language }}
+            {% endif %}
+        </div>
+        {% if repo.description %}
+        <div class="description">{{ repo.description }}</div>
+        {% endif %}
+        {% if repo.topics %}
+        <div class="tags">
+            {% for topic in repo.topics.split(',') %}
+                {% if topic.strip() %}
+                <span class="tag">{{ topic.strip() }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="meta" style="margin-top: 10px;">
+            <small>Updated: {{ repo.updated_at[:10] if repo.updated_at else 'N/A' }}</small>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+        </svg>
+        <h3>No repositories found</h3>
+        <p>Start by scanning your documentation files to discover GitHub repositories.</p>
+    </div>
+{% endif %}
+{% endblock %}

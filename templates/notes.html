@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Notes - Local Docs Manager{% endblock %}
+
+{% block content %}
+<div class="search-box">
+    <h2>🔍 Filter Notes</h2>
+    <form class="search-form" method="get">
+        <input type="text" name="keyword" placeholder="Search notes..." value="{{ request.args.get('keyword', '') }}">
+        <input type="text" name="topic" placeholder="Topic..." value="{{ request.args.get('topic', '') }}">
+        <button type="submit">Filter</button>
+        {% if request.args %}
+        <a href="/notes" style="padding: 10px 15px; background: #586069; color: white; border-radius: 6px; text-decoration: none;">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if notes %}
+    <h2 style="margin-bottom: 20px;">Found {{ notes|length }} notes</h2>
+    
+    {% for note in notes %}
+    <div class="card">
+        <h3>{{ note.topic }}</h3>
+        {% if note.summary %}
+        <div class="description">{{ note.summary }}</div>
+        {% endif %}
+        {% if note.keywords %}
+        <div class="tags">
+            {% for keyword in note.keywords.split(',')[:10] %}
+                {% if keyword.strip() %}
+                <span class="tag">{{ keyword.strip() }}</span>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="meta" style="margin-top: 10px;">
+            <small>Source: {{ note.source_file }}</small>
+            <br>
+            <small>Created: {{ note.created_at[:10] if note.created_at else 'N/A' }}</small>
+        </div>
+        {% if note.content %}
+        <details style="margin-top: 10px;">
+            <summary style="cursor: pointer; color: #0366d6;">View full content</summary>
+            <div style="margin-top: 10px; padding: 15px; background: #f6f8fa; border-radius: 6px; white-space: pre-wrap; font-family: monospace; font-size: 13px;">{{ note.content }}</div>
+        </details>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <h3>No notes found</h3>
+        <p>Start by scanning your documentation files to extract and structure notes.</p>
+    </div>
+{% endif %}
+{% endblock %}
