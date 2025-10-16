@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Local Docs Manager{% endblock %}
+
+{% block content %}
+<div class="search-box">
+    <h2>🔍 Search</h2>
+    <form class="search-form" method="get">
+        <input type="text" name="keyword" placeholder="Search keyword..." value="{{ keyword }}">
+        <select name="type">
+            <option value="all" {% if search_type == 'all' %}selected{% endif %}>All</option>
+            <option value="repositories" {% if search_type == 'repositories' %}selected{% endif %}>Repositories</option>
+            <option value="notes" {% if search_type == 'notes' %}selected{% endif %}>Notes</option>
+        </select>
+        <button type="submit">Search</button>
+    </form>
+</div>
+
+{% if keyword %}
+<h2 style="margin-bottom: 20px;">Search results for "{{ keyword }}"</h2>
+
+{% if repositories %}
+<div class="card">
+    <h3>Repositories ({{ repositories|length }})</h3>
+</div>
+{% for repo in repositories %}
+<div class="card">
+    <h3>
+        <a href="{{ repo.url }}" target="_blank">{{ repo.name }}</a>
+    </h3>
+    <div class="meta">
+        ⭐ {{ repo.stars }} stars
+        {% if repo.language %}
+        | 💻 {{ repo.language }}
+        {% endif %}
+    </div>
+    {% if repo.description %}
+    <div class="description">{{ repo.description }}</div>
+    {% endif %}
+    {% if repo.topics %}
+    <div class="tags">
+        {% for topic in repo.topics.split(',')[:5] %}
+            {% if topic.strip() %}
+            <span class="tag">{{ topic.strip() }}</span>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+{% if notes %}
+<div class="card">
+    <h3>Notes ({{ notes|length }})</h3>
+</div>
+{% for note in notes %}
+<div class="card">
+    <h3>{{ note.topic }}</h3>
+    {% if note.summary %}
+    <div class="description">{{ note.summary }}</div>
+    {% endif %}
+    {% if note.keywords %}
+    <div class="tags">
+        {% for keyword in note.keywords.split(',')[:8] %}
+            {% if keyword.strip() %}
+            <span class="tag">{{ keyword.strip() }}</span>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="meta" style="margin-top: 10px;">
+        <small>Source: {{ note.source_file }}</small>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if not repositories and not notes %}
+<div class="empty-state">
+    <h3>No results found</h3>
+    <p>Try a different search term or browse all repositories and notes.</p>
+</div>
+{% endif %}
+
+{% else %}
+<div class="alert alert-info">
+    Enter a search term to find repositories and notes.
+</div>
+{% endif %}
+
+{% endblock %}

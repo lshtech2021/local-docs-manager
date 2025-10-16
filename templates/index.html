@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+    <div class="stat-card">
+        <h3>Total Repositories</h3>
+        <div class="number">{{ stats.repositories }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Total Notes</h3>
+        <div class="number">{{ stats.notes }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Total Files</h3>
+        <div class="number">{{ stats.files }}</div>
+    </div>
+    <div class="stat-card">
+        <h3>Processed Files</h3>
+        <div class="number">{{ stats.processed_files }}</div>
+    </div>
+</div>
+
+<div class="search-box">
+    <h2>🔍 Search</h2>
+    <form class="search-form" action="/search" method="get">
+        <input type="text" name="keyword" placeholder="Search keyword..." value="{{ request.args.get('keyword', '') }}">
+        <select name="type">
+            <option value="all" {% if request.args.get('type') == 'all' %}selected{% endif %}>All</option>
+            <option value="repositories" {% if request.args.get('type') == 'repositories' %}selected{% endif %}>Repositories</option>
+            <option value="notes" {% if request.args.get('type') == 'notes' %}selected{% endif %}>Notes</option>
+        </select>
+        <button type="submit">Search</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Welcome to Local Docs Manager</h3>
+    <p>This application helps you manage and organize your local documentation files, GitHub repositories, and notes.</p>
+    <br>
+    <h4>Features:</h4>
+    <ul style="margin-left: 20px; margin-top: 10px;">
+        <li>📄 Scan and parse .txt and .md files to extract GitHub repository URLs</li>
+        <li>🔗 Fetch repository metadata from GitHub API</li>
+        <li>📝 Structure freeform notes with topics, summaries, and keywords</li>
+        <li>💾 Store all data in SQLite database</li>
+        <li>🔍 Search and filter repositories and notes</li>
+        <li>🤖 Optional LLM integration for enhanced content analysis</li>
+    </ul>
+</div>
+
+{% if recent_repos %}
+<div class="card">
+    <h3>Recent Repositories</h3>
+    {% for repo in recent_repos[:5] %}
+    <div style="padding: 10px 0; border-bottom: 1px solid #e1e4e8;">
+        <a href="{{ repo.url }}" target="_blank" style="color: #0366d6; text-decoration: none; font-weight: 500;">
+            {{ repo.name }}
+        </a>
+        {% if repo.description %}
+        <div class="description">{{ repo.description }}</div>
+        {% endif %}
+        <div class="meta">
+            ⭐ {{ repo.stars }} 
+            {% if repo.language %}| {{ repo.language }}{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if recent_notes %}
+<div class="card">
+    <h3>Recent Notes</h3>
+    {% for note in recent_notes[:5] %}
+    <div style="padding: 10px 0; border-bottom: 1px solid #e1e4e8;">
+        <strong>{{ note.topic }}</strong>
+        {% if note.summary %}
+        <div class="description">{{ note.summary[:150] }}{% if note.summary|length > 150 %}...{% endif %}</div>
+        {% endif %}
+        <div class="meta">
+            <small>{{ note.source_file }}</small>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}
